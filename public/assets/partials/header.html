@@ -1,0 +1,26 @@
+<!-- Shared header partial loaded via JS -->
+<header class="site-header">
+  <div class="container row">
+    <a href="/home.html" class="logo">TrandPrime</a>
+    <nav class="nav" id="navMenu">
+      <a href="/home.html">Home</a>
+      <a href="/shop.html">Shop</a>
+      <a href="/shop.html?category=women">Women</a>
+      <a href="/shop.html?category=men">Men</a>
+      <a href="/shop.html?category=accessories">Accessories</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="headerSearch" placeholder="Search products..." />
+      </div>
+      <a href="/cart.html" class="icon-btn cart-btn" aria-label="Cart" id="cartBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </a>
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>

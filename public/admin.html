@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin — TrandPrime</title>
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="admin-bg">
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <form class="login-card" id="loginForm">
+    <h1>Admin</h1>
+    <p>Sign in to manage products.</p>
+    <div class="err" id="loginErr" style="display:none"></div>
+    <label class="field">
+      <label>Username</label>
+      <input id="lUser" autocomplete="username" required />
+    </label>
+    <label class="field">
+      <label>Password</label>
+      <input id="lPass" type="password" autocomplete="current-password" required />
+    </label>
+    <button class="btn full" type="submit">Sign In</button>
+  </form>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash" style="display:none">
+  <div class="admin-top">
+    <h1>TrandPrime — Admin</h1>
+    <div style="display:flex;gap:10px">
+      <a class="icon-link" href="/home.html" target="_blank">View Site ↗</a>
+      <button class="icon-link" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="admin-main">
+    <!-- FORM -->
+    <div class="panel">
+      <h2 id="formTitle">Add Product</h2>
+      <form id="prodForm">
+        <input type="hidden" id="pId" />
+        <label class="field"><label>Title</label><input id="pTitle" required /></label>
+        <div class="row2">
+          <label class="field"><label>Price (Rs)</label><input id="pPrice" type="number" step="0.01" required /></label>
+          <label class="field"><label>Compare-at Price (optional)</label><input id="pCompare" type="number" step="0.01" placeholder="Original price for discount %" /></label>
+        </div>
+        <div class="row2">
+          <label class="field"><label>Stock</label><input id="pStock" type="number" value="10" /></label>
+          <label class="field"><label>Category</label><input id="pCategory" placeholder="women, men, accessories…" /></label>
+        </div>
+        <label class="field"><label>Description</label><textarea id="pDesc"></textarea></label>
+        <label class="field"><label>Colors (comma separated)</label><input id="pColors" placeholder="black, beige, navy" /></label>
+        <label class="field"><label>Sizes (comma separated)</label><input id="pSizes" placeholder="XS, S, M, L" /></label>
+        <label class="field"><label>Tags (comma separated)</label><input id="pTags" placeholder="new, sale, winter" /></label>
+
+        <label class="field">
+          <label>Main image (URL or upload)</label>
+          <input id="pMain" placeholder="https://… or upload below" />
+          <input type="file" id="pMainFile" accept="image/*" style="margin-top:8px" />
+        </label>
+
+        <label class="field">
+          <label>Gallery images (upload multiple)</label>
+          <input type="file" id="pGalleryFiles" accept="image/*" multiple />
+          <div class="thumb-preview" id="galleryPreview"></div>
+        </label>
+
+        <label class="field">
+          <label>Product video (optional, URL or upload)</label>
+          <input id="pVideo" placeholder="https://…" />
+          <input type="file" id="pVideoFile" accept="video/*" style="margin-top:8px" />
+        </label>
+
+        <label class="chk" style="margin: 14px 0">
+          <input type="checkbox" id="pPublished" checked /> Published (visible on site)
+        </label>
+
+        <div class="err" id="formErr" style="display:none"></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn" type="submit" id="saveBtn">Save Product</button>
+          <button class="icon-link" type="button" id="resetForm">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- LIST -->
+    <div class="panel">
+      <h2>All Products (<span id="prodCount">0</span>)</h2>
+      <div style="overflow:auto">
+        <table class="prod-table" id="prodTable">
+          <thead><tr><th></th><th>Title</th><th>Cat</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase } from "/assets/js/supabase-init.js";
+import { escapeHtml, toast } from "/assets/js/site.js";
+
+const ADMIN_USER = "Syed Bilal Ali";
+const ADMIN_PASS = "1234";
+const SESSION_KEY = "luxe_admin_session";
+
+const loginWrap = document.getElementById("loginWrap");
+const dash = document.getElementById("dash");
+
+function showDash() { loginWrap.style.display="none"; dash.style.display="block"; loadProducts(); }
+function showLogin() { loginWrap.style.display="grid"; dash.style.display="none"; }
+
+if (sessionStorage.getItem(SESSION_KEY) === "1") showDash(); else showLogin();
+
+document.getElementById("loginForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const u = document.getElementById("lUser").value.trim();
+  const p = document.getElementById("lPass").value;
+  const err = document.getElementById("loginErr");
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    sessionStorage.setItem(SESSION_KEY, "1"); err.style.display="none"; showDash();
+  } else {
+    err.textContent = "Invalid credentials."; err.style.display="block";
+  }
+});
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  sessionStorage.removeItem(SESSION_KEY); showLogin();
+});
+
+// ---- Product CRUD ----
+const form = document.getElementById("prodForm");
+const tableBody = document.querySelector("#prodTable tbody");
+
+let uploadedGallery = [];
+
+document.getElementById("resetForm").addEventListener("click", () => resetForm());
+
+function resetForm() {
+  form.reset();
+  document.getElementById("pId").value = "";
+  document.getElementById("pPublished").checked = true;
+  document.getElementById("formTitle").textContent = "Add Product";
+  document.getElementById("galleryPreview").innerHTML = "";
+  uploadedGallery = [];
+}
+
+async function uploadFile(file) {
+  const ext = file.name.split(".").pop();
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const { error } = await supabase.storage.from("product-media").upload(path, file, { cacheControl:"3600", upsert:false });
+  if (error) throw error;
+  const { data } = supabase.storage.from("product-media").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+// gallery preview as user picks files
+document.getElementById("pGalleryFiles").addEventListener("change", async e => {
+  const files = [...e.target.files];
+  const preview = document.getElementById("galleryPreview");
+  for (const f of files) {
+    try {
+      const url = await uploadFile(f);
+      uploadedGallery.push(url);
+      const img = document.createElement("img"); img.src = url; preview.appendChild(img);
+    } catch (err) { console.error(err); toast("Upload failed"); }
+  }
+  e.target.value = "";
+});
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = document.getElementById("formErr"); err.style.display="none";
+  const saveBtn = document.getElementById("saveBtn");
+  saveBtn.disabled = true; saveBtn.textContent = "Saving…";
+
+  try {
+    // Upload main image file if provided
+    let mainUrl = document.getElementById("pMain").value.trim();
+    const mainFile = document.getElementById("pMainFile").files[0];
+    if (mainFile) mainUrl = await uploadFile(mainFile);
+
+    let videoUrl = document.getElementById("pVideo").value.trim();
+    const videoFile = document.getElementById("pVideoFile").files[0];
+    if (videoFile) videoUrl = await uploadFile(videoFile);
+
+    const split = v => v.split(",").map(s=>s.trim()).filter(Boolean);
+    const payload = {
+      title: document.getElementById("pTitle").value.trim(),
+      description: document.getElementById("pDesc").value.trim(),
+      price: parseFloat(document.getElementById("pPrice").value) || 0,
+      compare_at_price: parseFloat(document.getElementById("pCompare").value) || null,
+      stock: parseInt(document.getElementById("pStock").value) || 0,
+      category: document.getElementById("pCategory").value.trim(),
+      colors: split(document.getElementById("pColors").value),
+      sizes: split(document.getElementById("pSizes").value),
+      tags: split(document.getElementById("pTags").value),
+      main_image: mainUrl,
+      images: uploadedGallery,
+      video: videoUrl,
+      published: document.getElementById("pPublished").checked,
+    };
+
+    const id = document.getElementById("pId").value;
+    let res;
+    if (id) {
+      // For edit, append new gallery uploads to existing
+      const { data: existing } = await supabase.from("products").select("images").eq("id", id).single();
+      payload.images = [...(existing?.images || []), ...uploadedGallery];
+      res = await supabase.from("products").update(payload).eq("id", id);
+    } else {
+      res = await supabase.from("products").insert(payload);
+    }
+    if (res.error) throw res.error;
+    toast(id ? "Product updated" : "Product added");
+    resetForm();
+    loadProducts();
+  } catch (e2) {
+    err.textContent = e2.message || "Save failed";
+    err.style.display = "block";
+  } finally {
+    saveBtn.disabled = false; saveBtn.textContent = "Save Product";
+  }
+});
+
+async function loadProducts() {
+  const { data, error } = await supabase.from("products").select("*").order("created_at",{ascending:false});
+  if (error) { toast("Load failed"); return; }
+  document.getElementById("prodCount").textContent = data.length;
+  tableBody.innerHTML = data.map(p => `
+    <tr>
+      <td><img src="${p.main_image || (p.images && p.images[0]) || 'https://via.placeholder.com/48x56'}" alt=""></td>
+      <td><strong>${escapeHtml(p.title)}</strong></td>
+      <td>${escapeHtml(p.category||"—")}</td>
+      <td>Rs ${Number(p.price).toLocaleString()}</td>
+      <td>${p.stock}</td>
+      <td><span class="tag ${p.published?'on':''}">${p.published?"Live":"Draft"}</span></td>
+      <td class="row-actions">
+        <button class="icon-link" data-edit="${p.id}">Edit</button>
+        <button class="icon-link" data-toggle="${p.id}">${p.published?"Unpublish":"Publish"}</button>
+        <button class="icon-link danger" data-del="${p.id}">Delete</button>
+      </td>
+    </tr>`).join("");
+
+  tableBody.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => editProduct(b.dataset.edit, data)));
+  tableBody.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("click", () => togglePublish(b.dataset.toggle, data)));
+  tableBody.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => deleteProduct(b.dataset.del)));
+}
+
+function editProduct(id, list) {
+  const p = list.find(x => x.id === id); if (!p) return;
+  document.getElementById("formTitle").textContent = "Edit Product";
+  document.getElementById("pId").value = p.id;
+  document.getElementById("pTitle").value = p.title;
+  document.getElementById("pPrice").value = p.price;
+  document.getElementById("pCompare").value = p.compare_at_price ?? "";
+  document.getElementById("pStock").value = p.stock;
+  document.getElementById("pCategory").value = p.category || "";
+  document.getElementById("pDesc").value = p.description || "";
+  document.getElementById("pColors").value = (p.colors||[]).join(", ");
+  document.getElementById("pSizes").value = (p.sizes||[]).join(", ");
+  document.getElementById("pTags").value = (p.tags||[]).join(", ");
+  document.getElementById("pMain").value = p.main_image || "";
+  document.getElementById("pVideo").value = p.video || "";
+  document.getElementById("pPublished").checked = !!p.published;
+  uploadedGallery = [];
+  const preview = document.getElementById("galleryPreview");
+  preview.innerHTML = (p.images||[]).map(u=>`<img src="${u}">`).join("");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function togglePublish(id, list) {
+  const p = list.find(x => x.id === id);
+  const { error } = await supabase.from("products").update({ published: !p.published }).eq("id", id);
+  if (error) return toast("Failed");
+  toast(p.published ? "Unpublished" : "Published"); loadProducts();
+}
+
+async function deleteProduct(id) {
+  if (!confirm("Delete this product?")) return;
+  const { error } = await supabase.from("products").delete().eq("id", id);
+  if (error) return toast("Delete failed");
+  toast("Deleted"); loadProducts();
+}
+</script>
+</body>
+</html>

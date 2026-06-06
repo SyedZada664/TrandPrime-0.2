@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cart — TrandPrime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+<div id="siteHeader"></div>
+
+<div class="container">
+  <h1 class="page-title">Your Cart</h1>
+  <div id="cartRoot"></div>
+</div>
+
+<div id="siteFooter"></div>
+
+<script type="module">
+import { WHATSAPP_NUMBER } from "/assets/js/supabase-init.js";
+import { injectChrome, escapeHtml, toast, getCart, updateCartItem, removeCartItem, clearCart } from "/assets/js/site.js";
+
+await injectChrome();
+const root = document.getElementById("cartRoot");
+
+function render() {
+  const cart = getCart();
+  if (!cart.length) {
+    root.innerHTML = `
+      <div class="cart-empty">
+        <div class="ce-icon">🛍</div>
+        <h2>Your cart is empty</h2>
+        <p>Browse our latest arrivals and add something you love.</p>
+        <a class="btn primary" href="/shop.html">Continue Shopping</a>
+      </div>`;
+    return;
+  }
+  const subtotal = cart.reduce((s,i)=> s + i.price * i.qty, 0);
+  const shipping = subtotal >= 5000 ? 0 : 250;
+  const total = subtotal + shipping;
+
+  root.innerHTML = `
+    <div class="cart-wrap">
+      <div class="cart-items">
+        ${cart.map((i, idx) => `
+          <div class="cart-item">
+            <a href="/product.html?id=${i.id}" class="ci-img"><img src="${i.image||''}" alt=""></a>
+            <div class="ci-info">
+              <a href="/product.html?id=${i.id}" class="ci-title">${escapeHtml(i.title)}</a>
+              <div class="ci-meta">
+                ${i.color?`<span>Color: ${escapeHtml(i.color)}</span>`:''}
+                ${i.size?`<span>Size: ${escapeHtml(i.size)}</span>`:''}
+              </div>
+              <div class="ci-price">Rs ${Number(i.price).toLocaleString()}</div>
+              <div class="ci-controls">
+                <div class="qty small">
+                  <button data-act="dec" data-i="${idx}">−</button>
+                  <input value="${i.qty}" data-act="qty" data-i="${idx}" />
+                  <button data-act="inc" data-i="${idx}">+</button>
+                </div>
+                <button class="link-danger" data-act="rm" data-i="${idx}">Remove</button>
+              </div>
+            </div>
+            <div class="ci-line">Rs ${(i.price*i.qty).toLocaleString()}</div>
+          </div>
+        `).join("")}
+        <button class="link-danger clear-cart" id="clearCart">Clear cart</button>
+      </div>
+
+      <aside class="cart-summary">
+        <h3>Order Summary</h3>
+        <div class="sum-row"><span>Subtotal</span><b>Rs ${subtotal.toLocaleString()}</b></div>
+        <div class="sum-row"><span>Shipping</span><b>${shipping===0?'Free':'Rs '+shipping.toLocaleString()}</b></div>
+        ${shipping>0?`<div class="sum-note">Add Rs ${(5000-subtotal).toLocaleString()} more for free shipping</div>`:''}
+        <div class="sum-divider"></div>
+        <div class="sum-row total"><span>Total</span><b>Rs ${total.toLocaleString()}</b></div>
+        <button class="btn whatsapp full" id="waCheckout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+          Checkout via WhatsApp
+        </button>
+        <a class="btn full ghost-dark" href="/shop.html">Continue Shopping</a>
+        <div class="sum-trust">
+          <span>✓ Cash on Delivery</span>
+          <span>✓ Secure Ordering</span>
+          <span>✓ Easy Returns</span>
+        </div>
+      </aside>
+    </div>`;
+
+  root.querySelectorAll("[data-act]").forEach(el => {
+    const i = +el.dataset.i;
+    if (el.dataset.act === "inc") el.addEventListener("click", () => { const c=getCart(); updateCartItem(i, (c[i].qty||1)+1); render(); });
+    if (el.dataset.act === "dec") el.addEventListener("click", () => { const c=getCart(); updateCartItem(i, (c[i].qty||1)-1); render(); });
+    if (el.dataset.act === "rm")  el.addEventListener("click", () => { removeCartItem(i); render(); });
+    if (el.dataset.act === "qty") el.addEventListener("change", () => { updateCartItem(i, Math.max(1, parseInt(el.value)||1)); render(); });
+  });
+  document.getElementById("clearCart").addEventListener("click", () => { if(confirm("Clear cart?")){ clearCart(); render(); }});
+  document.getElementById("waCheckout").addEventListener("click", () => {
+    const lines = cart.map((i,n) =>
+`${n+1}. ${i.title}${i.color?` | Color: ${i.color}`:''}${i.size?` | Size: ${i.size}`:''}
+   Qty: ${i.qty} × Rs ${i.price.toLocaleString()} = Rs ${(i.qty*i.price).toLocaleString()}`).join("\n");
+    const msg =
+`Hello, I'd like to place this order:
+
+${lines}
+
+Subtotal: Rs ${subtotal.toLocaleString()}
+Shipping: ${shipping===0?'Free':'Rs '+shipping.toLocaleString()}
+Total: Rs ${total.toLocaleString()}
+
+Please confirm my order.`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+  });
+}
+render();
+window.addEventListener("cart:updated", render);
+</script>
+</body>
+</html>

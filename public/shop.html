@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shop — TrandPrime</title>
+<meta name="description" content="Shop the full TrandPrime collection. Filter by category, colour, size and price." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+<div id="siteHeader"></div>
+
+<div class="container shop-wrap">
+  <aside class="filters" id="filters">
+    <button class="filters-close" id="filtersClose" style="display:none">✕</button>
+
+    <div class="filter-group">
+      <h4>Price (Rs)</h4>
+      <div class="price-row">
+        <input id="fMin" type="number" placeholder="Min" />
+        <input id="fMax" type="number" placeholder="Max" />
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Category</h4>
+      <div id="fCategories"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Color</h4>
+      <div class="swatch-row" id="fColors"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Size</h4>
+      <div class="size-row" id="fSizes"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Tag</h4>
+      <div id="fTags"></div>
+    </div>
+
+    <button class="btn full" id="resetFilters" style="background:transparent;color:var(--ink);border:1px solid var(--line);margin-top:18px">Reset Filters</button>
+  </aside>
+
+  <main>
+    <div class="shop-head">
+      <div>
+        <h1>Shop</h1>
+        <div class="count" id="resultCount"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn mobile-filter-toggle" id="openFilters" style="background:transparent;color:var(--ink);border:1px solid var(--line)">Filters</button>
+        <select id="sortBy">
+          <option value="new">Newest</option>
+          <option value="lo">Price: Low to High</option>
+          <option value="hi">Price: High to Low</option>
+          <option value="az">Name: A–Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="product-grid" id="shopGrid"><div class="spinner"></div></div>
+  </main>
+</div>
+
+<div id="siteFooter"></div>
+
+<script type="module">
+import { fetchProducts } from "/assets/js/supabase-init.js";
+import { injectChrome, productCard, escapeHtml } from "/assets/js/site.js";
+
+await injectChrome();
+
+const params = new URLSearchParams(location.search);
+const state = {
+  q: params.get("q") || "",
+  category: new Set(params.get("category") ? [params.get("category")] : []),
+  colors: new Set(),
+  sizes: new Set(),
+  tags: new Set(),
+  min: null, max: null,
+  sort: "new",
+};
+
+const all = await fetchProducts();
+
+// Build filter facets
+const cats = [...new Set(all.map(p => p.category).filter(Boolean))];
+const colors = [...new Set(all.flatMap(p => p.colors || []))];
+const sizes = [...new Set(all.flatMap(p => p.sizes || []))];
+const tags = [...new Set(all.flatMap(p => p.tags || []))];
+
+const colorHex = { black:"#111", white:"#fff", beige:"#d6c5a8", brown:"#7b4f2c", navy:"#1c2a44", grey:"#888", red:"#b8331f", green:"#3a5a3a", blue:"#2e5b8a", pink:"#e7b1be", cream:"#f0e6d2" };
+
+document.getElementById("fCategories").innerHTML = cats.map(c => `
+  <label class="chk"><input type="checkbox" value="${escapeHtml(c)}" ${state.category.has(c)?"checked":""} data-f="category"/> ${escapeHtml(c)}</label>
+`).join("") || '<div style="color:var(--muted);font-size:13px">No categories</div>';
+
+document.getElementById("fColors").innerHTML = colors.map(c => `
+  <button class="swatch" title="${escapeHtml(c)}" data-color="${escapeHtml(c)}" style="background:${colorHex[c.toLowerCase()] || c}"></button>
+`).join("") || '<div style="color:var(--muted);font-size:13px">—</div>';
+
+document.getElementById("fSizes").innerHTML = sizes.map(s => `
+  <button class="size-chip" data-size="${escapeHtml(s)}">${escapeHtml(s)}</button>
+`).join("") || '<div style="color:var(--muted);font-size:13px">—</div>';
+
+document.getElementById("fTags").innerHTML = tags.map(t => `
+  <label class="chk"><input type="checkbox" value="${escapeHtml(t)}" data-f="tag"/> ${escapeHtml(t)}</label>
+`).join("") || '<div style="color:var(--muted);font-size:13px">—</div>';
+
+// Wire filters
+document.querySelectorAll('[data-f="category"]').forEach(el => el.addEventListener("change", () => {
+  el.checked ? state.category.add(el.value) : state.category.delete(el.value); render();
+}));
+document.querySelectorAll('[data-f="tag"]').forEach(el => el.addEventListener("change", () => {
+  el.checked ? state.tags.add(el.value) : state.tags.delete(el.value); render();
+}));
+document.querySelectorAll(".swatch").forEach(el => el.addEventListener("click", () => {
+  const v = el.dataset.color;
+  state.colors.has(v) ? state.colors.delete(v) : state.colors.add(v);
+  el.classList.toggle("on"); render();
+}));
+document.querySelectorAll(".size-chip").forEach(el => el.addEventListener("click", () => {
+  const v = el.dataset.size;
+  state.sizes.has(v) ? state.sizes.delete(v) : state.sizes.add(v);
+  el.classList.toggle("on"); render();
+}));
+document.getElementById("fMin").addEventListener("input", e => { state.min = e.target.value ? +e.target.value : null; render(); });
+document.getElementById("fMax").addEventListener("input", e => { state.max = e.target.value ? +e.target.value : null; render(); });
+document.getElementById("sortBy").addEventListener("change", e => { state.sort = e.target.value; render(); });
+document.getElementById("resetFilters").addEventListener("click", () => {
+  state.category.clear(); state.colors.clear(); state.sizes.clear(); state.tags.clear();
+  state.min = null; state.max = null;
+  document.querySelectorAll("#filters input[type=checkbox]").forEach(c => c.checked = false);
+  document.querySelectorAll(".swatch.on, .size-chip.on").forEach(c => c.classList.remove("on"));
+  document.getElementById("fMin").value = ""; document.getElementById("fMax").value = "";
+  render();
+});
+
+// Mobile toggle
+const openBtn = document.getElementById("openFilters");
+const closeBtn = document.getElementById("filtersClose");
+const panel = document.getElementById("filters");
+openBtn.addEventListener("click", () => { panel.classList.add("open"); closeBtn.style.display="block"; });
+closeBtn.addEventListener("click", () => { panel.classList.remove("open"); closeBtn.style.display="none"; });
+
+function render() {
+  let list = all.filter(p => {
+    if (state.q && !`${p.title} ${p.description||""} ${p.category||""}`.toLowerCase().includes(state.q.toLowerCase())) return false;
+    if (state.category.size && !state.category.has(p.category)) return false;
+    if (state.colors.size && !(p.colors||[]).some(c => state.colors.has(c))) return false;
+    if (state.sizes.size && !(p.sizes||[]).some(s => state.sizes.has(s))) return false;
+    if (state.tags.size && !(p.tags||[]).some(t => state.tags.has(t))) return false;
+    if (state.min != null && p.price < state.min) return false;
+    if (state.max != null && p.price > state.max) return false;
+    return true;
+  });
+  if (state.sort === "lo") list.sort((a,b)=>a.price-b.price);
+  else if (state.sort === "hi") list.sort((a,b)=>b.price-a.price);
+  else if (state.sort === "az") list.sort((a,b)=>a.title.localeCompare(b.title));
+
+  const grid = document.getElementById("shopGrid");
+  document.getElementById("resultCount").textContent = `${list.length} product${list.length===1?"":"s"}`;
+  grid.innerHTML = list.length
+    ? list.map(productCard).join("")
+    : `<div class="empty" style="grid-column:1/-1">No products match your filters.</div>`;
+}
+
+render();
+</script>
+</body>
+</html>

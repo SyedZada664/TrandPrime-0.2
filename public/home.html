@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>TrandPrime — Premium Fashion & Lifestyle</title>
+<meta name="description" content="TrandPrime — considered essentials and statement pieces. Crafted, curated, and shipped worldwide." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+<div id="siteHeader"></div>
+
+<!-- HERO SLIDER -->
+<section class="hero" id="hero" style="padding:0">
+  <div class="slide active" data-align="right">
+    <div class="slide-bg" style="background-image:url('https://images.unsplash.com/photo-1483985988355-763728e1935b?w=2000&q=80')"></div>
+    <div class="slide-grad"></div>
+    <div class="slide-tiles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="slide-content">
+      <div class="slide-inner">
+        <div class="eyebrow">Autumn / Winter 26</div>
+        <h1 class="slide-title">Quiet Luxury, Loud Detail.</h1>
+        <p class="slide-sub">Tailored silhouettes in heirloom-grade fabric. Made to be lived in, made to last.</p>
+        <div class="slide-cta">
+          <a class="btn accent" href="/shop.html">Shop the Collection →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide" data-align="left">
+    <div class="slide-bg" style="background-image:url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=2000&q=80')"></div>
+    <div class="slide-grad"></div>
+    <div class="slide-tiles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="slide-content">
+      <div class="slide-inner">
+        <div class="eyebrow">New Arrivals</div>
+        <h1 class="slide-title">The Cashmere Edit.</h1>
+        <p class="slide-sub">Hand-finished in Italy. Featherweight, decade-long warmth.</p>
+        <div class="slide-cta">
+          <a class="btn ghost" href="/shop.html?category=women">Explore Women →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide" data-align="right">
+    <div class="slide-bg" style="background-image:url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=2000&q=80')"></div>
+    <div class="slide-grad"></div>
+    <div class="slide-tiles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="slide-content">
+      <div class="slide-inner">
+        <div class="eyebrow">Limited Drop</div>
+        <h1 class="slide-title">Leather, Slowly.</h1>
+        <p class="slide-sub">Vegetable-tanned, hand-stitched, numbered. Only 80 pieces.</p>
+        <div class="slide-cta">
+          <a class="btn accent" href="/shop.html?category=accessories">Reserve Yours →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-controls">
+    <div class="dots" id="heroDots"></div>
+    <div class="arrows">
+      <button class="arrow" id="prevSlide" aria-label="Previous">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="arrow" id="nextSlide" aria-label="Next">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section>
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-eyebrow">Featured</div>
+      <h2 class="section-title">This Week's Essentials</h2>
+      <p class="section-sub">A tightly edited rotation of the season's most-wanted pieces.</p>
+    </div>
+    <div class="product-grid reveal" id="featuredGrid">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section style="background:#fff">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-eyebrow">Shop By</div>
+      <h2 class="section-title">Categories</h2>
+    </div>
+    <div class="cat-grid reveal">
+      <a class="cat-card" href="/shop.html?category=women">
+        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=900&q=80" alt="Women" loading="lazy"/>
+        <span>Women</span>
+      </a>
+      <a class="cat-card" href="/shop.html?category=men">
+        <img src="https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?w=900&q=80" alt="Men" loading="lazy"/>
+        <span>Men</span>
+      </a>
+      <a class="cat-card" href="/shop.html?category=accessories">
+        <img src="https://images.unsplash.com/photo-1591561954557-26941169b49e?w=900&q=80" alt="Accessories" loading="lazy"/>
+        <span>Accessories</span>
+      </a>
+      <a class="cat-card" href="/shop.html?category=footwear">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=80" alt="Footwear" loading="lazy"/>
+        <span>Footwear</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- LATEST -->
+<section>
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-eyebrow">Just In</div>
+      <h2 class="section-title">Latest Arrivals</h2>
+    </div>
+    <div class="product-grid reveal" id="latestGrid">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</section>
+
+<div id="siteFooter"></div>
+
+<script type="module">
+import { fetchProducts } from "/assets/js/supabase-init.js";
+import { injectChrome, setupReveal, productCard } from "/assets/js/site.js";
+
+await injectChrome();
+setupReveal();
+
+// HERO SLIDER
+const slides = [...document.querySelectorAll(".hero .slide")];
+const dotsBox = document.getElementById("heroDots");
+slides.forEach((_, i) => {
+  const d = document.createElement("button");
+  d.className = "dot" + (i===0?" active":"");
+  d.addEventListener("click", () => go(i));
+  dotsBox.appendChild(d);
+});
+let cur = 0, timer;
+function go(n) {
+  const next = (n + slides.length) % slides.length;
+  if (next === cur) return;
+  const out = slides[cur];
+  out.classList.add("exiting");
+  setTimeout(() => out.classList.remove("active","exiting"), 900);
+  slides[next].classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("active", i===next));
+  cur = next;
+}
+function auto(){ timer = setInterval(()=>go(cur+1), 6500); }
+function stop(){ clearInterval(timer); }
+document.getElementById("prevSlide").addEventListener("click", () => { stop(); go(cur-1); auto(); });
+document.getElementById("nextSlide").addEventListener("click", () => { stop(); go(cur+1); auto(); });
+document.getElementById("hero").addEventListener("mouseenter", stop);
+document.getElementById("hero").addEventListener("mouseleave", auto);
+// Touch swipe
+let tx=0; const hero = document.getElementById("hero");
+hero.addEventListener("touchstart", e => tx = e.touches[0].clientX, {passive:true});
+hero.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) { stop(); go(cur + (dx<0?1:-1)); auto(); }
+});
+auto();
+
+// PRODUCTS
+const products = await fetchProducts();
+const feat = document.getElementById("featuredGrid");
+const latest = document.getElementById("latestGrid");
+
+if (!products.length) {
+  feat.innerHTML = `<div class="empty" style="grid-column:1/-1">No products yet. <a href="/admin.html" style="text-decoration:underline">Add some in admin</a>.</div>`;
+  latest.innerHTML = "";
+} else {
+  feat.innerHTML = products.slice(0, 8).map(productCard).join("");
+  latest.innerHTML = products.slice(0, 4).map(productCard).join("");
+}
+</script>
+</body>
+</html>
